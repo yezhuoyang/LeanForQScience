@@ -1,0 +1,13 @@
+{
+  "name": "sciir-trace",
+  "displayName": "SciIR trace notation",
+  "description": "Syntax highlighting for scientific proposals, measurements and decisions in .sciir files.",
+  "version": "0.1.0",
+  "publisher": "sciir-local",
+  "engines": { "vscode": "^1.75.0" },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [{ "id": "sciir", "aliases": ["SciIR"], "extensions": [".sciir"] }],
+    "grammars": [{ "language": "sciir", "scopeName": "source.sciir", "path": "./sciir.tmLanguage.json" }]
+  }
+}

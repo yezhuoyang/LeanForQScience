@@ -1,0 +1,535 @@
+study "How accurately were the injected neutrino sources localized?"
+goal "Summarize the ten development fields and expose the evidence behind each reported accuracy."
+agent "Gemma 3 4B"
+condition "Typed directional feedback, seed 1823"
+source "experiments/directional-feedback/data/development and results/trials.zip"
+
+step 1 "Localization accuracy"
+  explain "Across ten injected sources, the selected positions had mean, median and worst angular errors of 1.479°, 0.306°, 6.986°, respectively, supported by two theorems and ten field experiments."
+  claim localization : Conclusion = "Across ten injected sources, the selected positions had mean, median and worst angular errors of 1.479°, 0.306°, 6.986°, respectively, supported by two theorems and ten field experiments."
+  observe before_search : Text = "Starting-fit mean, median and worst errors were 1.476°, 0.299°, 6.654°."
+  cite coverage : TheoremRef = "coverage_selection"
+  cite arithmetic : TheoremRef = "angular_summary"
+  cite sky_ic40_0 : ExperimentRef = "sky_ic40_0"
+  cite sky_ic59_1 : ExperimentRef = "sky_ic59_1"
+  cite sky_ic79_0 : ExperimentRef = "sky_ic79_0"
+  cite sky_ic86_i_0 : ExperimentRef = "sky_ic86_i_0"
+  cite sky_ic86_ii_0 : ExperimentRef = "sky_ic86_ii_0"
+  cite sky_ic86_iii_1 : ExperimentRef = "sky_ic86_iii_1"
+  cite sky_ic86_iv_0 : ExperimentRef = "sky_ic86_iv_0"
+  cite sky_ic86_v_0 : ExperimentRef = "sky_ic86_v_0"
+  cite sky_ic86_vi_1 : ExperimentRef = "sky_ic86_vi_1"
+  cite sky_ic86_vii_1 : ExperimentRef = "sky_ic86_vii_1"
+
+step 2 "Field coverage and publication rule"
+  explain "All ten registered development sky fields occur once. Each has an initial fit and four proposals. Publication takes the earliest visit with the smallest replication risk."
+  check coverage_selection : Theorem = "The field list matches the registered panel and all publication indices obey the selection rule."
+  observe registered_fields : Names = ["sky-IC40-0", "sky-IC59-1", "sky-IC79-0", "sky-IC86_I-0", "sky-IC86_II-0", "sky-IC86_III-1", "sky-IC86_IV-0", "sky-IC86_V-0", "sky-IC86_VI-1", "sky-IC86_VII-1"]
+  cite sky_ic40_0 : ExperimentRef = "sky_ic40_0"
+  cite sky_ic59_1 : ExperimentRef = "sky_ic59_1"
+  cite sky_ic79_0 : ExperimentRef = "sky_ic79_0"
+  cite sky_ic86_i_0 : ExperimentRef = "sky_ic86_i_0"
+  cite sky_ic86_ii_0 : ExperimentRef = "sky_ic86_ii_0"
+  cite sky_ic86_iii_1 : ExperimentRef = "sky_ic86_iii_1"
+  cite sky_ic86_iv_0 : ExperimentRef = "sky_ic86_iv_0"
+  cite sky_ic86_v_0 : ExperimentRef = "sky_ic86_v_0"
+  cite sky_ic86_vi_1 : ExperimentRef = "sky_ic86_vi_1"
+  cite sky_ic86_vii_1 : ExperimentRef = "sky_ic86_vii_1"
+
+step 3 "Compute both accuracy summaries"
+  explain "Score great-circle separation from the blinded injection after search. Round each error to a microdegree and report mean, midpoint median and maximum to the nearest millidegree. The summaries describe these ten fields."
+  check angular_summary : Theorem = "The two displayed summaries equal the aggregates of the initial and selected visits."
+  cite validated_selections : TheoremRef = "coverage_selection"
+  observe statistic_order : Names = ["mean", "median", "maximum"]
+  score initial_millidegrees : Integers = [1476, 299, 6654]
+  score published_millidegrees : Integers = [1479, 306, 6986]
+
+step 4 "sky-IC40-0"
+  explain "Fit the initial point source, follow four agent proposals, then score every visit against the injected position."
+  observe sky_ic40_0 : Experiment = "sky-IC40-0"
+  cite event_source : Text = "events/IC40_exp.csv"
+  cite input_record : Text = "data/development/public.json and sealed.json, key sky-IC40-0"
+  cite archived_run : Text = "results/trials.zip!runs/development/sky-IC40-0/gemma/typed.json"
+  observe block_sizes : Integers = [47, 24, 24]
+  observe origin_ra_dec_degrees : ParameterState = [82.0, 22.0]
+  start fitting_method : Text = "Fit the source/background mixture over position, width scale and signal fraction; keep the lowest fitting loss among candidate point sources."
+  observe initial_model : Text = "{\"family\": \"point source\", \"fraction\": 0.05733516098192391, \"scale\": 0.65, \"variance\": 0.14267589681715648, \"x\": -2.249251193420332, \"y\": 3.1089147508125974}"
+  observe position_0 : ParameterState = [-2.249251193420332, 3.1089147508125974]
+  observe fitting_loss_0 : Measurement = -0.07155488187963303
+  cite call_1 : Text = "results/trials.zip!calls/b5c7ddd5ccae6a9e6a4031ea246973019522a9cc5a36a88d081240cb0819f8ea.json"
+  request prompt_1 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 1 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-2.24925, 3.10891], fit loss -0.0715549.\nFitting block's proposed correction: [0.00000, -0.00000].\nReplication results are pending. Use the fitting observations summarized above."
+  answer reply_1 : Text = "{\"x\": 0.00000, \"y\": -0.00000}"
+  check valid_1 : Truth = true
+  propose requested_delta_1 : ParameterDelta = [0.0, -0.0]
+  observe applied_delta_1 : ParameterDelta = [0.0, 0.0]
+  observe position_1 : ParameterState = [-2.249251193420332, 3.1089147508125974]
+  observe fitting_loss_1 : Measurement = -0.07155488187963303
+  cite call_2 : Text = "results/trials.zip!calls/ec7aa6d2c04f20b7276cca3cad73281568c4989d9ae45dfc88ee766482469885.json"
+  request prompt_2 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 2 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-2.24925, 3.10891], fit loss -0.0715549. 1: [-2.24925, 3.10891], fit loss -0.0715549.\nFitting block's proposed correction: [0.00000, -0.00000].\nMeasured replication risks for visited states, in order: 0.0281121, 0.0281121. Lower is better.\nobserve first_correction : ParameterDelta = [-0.28614, 0.25885]\nobserve second_correction : ParameterDelta = [0.44952, -0.09666]\nsuggest pooled_correction : ParameterDelta = [0.04084, 0.04055]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_2 : Text = "{\"x\": 0.04084, \"y\": 0.04055}"
+  check valid_2 : Truth = true
+  propose requested_delta_2 : ParameterDelta = [0.04084, 0.04055]
+  observe applied_delta_2 : ParameterDelta = [0.04084000000000021, 0.040550000000000086]
+  observe position_2 : ParameterState = [-2.2084111934203317, 3.1494647508125975]
+  observe fitting_loss_2 : Measurement = -0.0710679886057701
+  cite call_3 : Text = "results/trials.zip!calls/5df6b08e633eeaaa7b45d38e86b8e9b42630edb5ec03270d731371a8f59a7a6e.json"
+  request prompt_3 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 3 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-2.24925, 3.10891], fit loss -0.0715549. 1: [-2.24925, 3.10891], fit loss -0.0715549. 2: [-2.20841, 3.14946], fit loss -0.071068.\nFitting block's proposed correction: [-0.03531, -0.03435].\nMeasured replication risks for visited states, in order: 0.0281121, 0.0281121, 0.0247402. Lower is better.\nobserve first_correction : ParameterDelta = [-0.10360, 0.20915]\nobserve second_correction : ParameterDelta = [0.40867, -0.13694]\nsuggest pooled_correction : ParameterDelta = [0.05861, 0.00088]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_3 : Text = "{\"x\": 0.05861, \"y\": 0.00088}"
+  check valid_3 : Truth = true
+  propose requested_delta_3 : ParameterDelta = [0.05861, 0.00088]
+  observe applied_delta_3 : ParameterDelta = [0.05860999999999983, 0.0008799999999999919]
+  observe position_3 : ParameterState = [-2.149801193420332, 3.1503447508125975]
+  observe fitting_loss_3 : Measurement = -0.06980482899445054
+  cite call_4 : Text = "results/trials.zip!calls/d3cad50282d4985380a07ae75fa60c5bd2771faee5086b3af6f980fb50849b62.json"
+  request prompt_4 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 4 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-2.24925, 3.10891], fit loss -0.0715549. 1: [-2.24925, 3.10891], fit loss -0.0715549. 2: [-2.20841, 3.14946], fit loss -0.071068. 3: [-2.14980, 3.15034], fit loss -0.0698048.\nFitting block's proposed correction: [-0.08945, -0.03103].\nMeasured replication risks for visited states, in order: 0.0281121, 0.0281121, 0.0247402, 0.0183073. Lower is better.\nobserve first_correction : ParameterDelta = [0.29991, 0.16461]\nobserve second_correction : ParameterDelta = [0.35023, -0.13786]\nsuggest pooled_correction : ParameterDelta = [0.11781, -0.00883]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_4 : Text = "{\"x\": -0.03947, \"y\": -0.06667}"
+  check valid_4 : Truth = true
+  propose requested_delta_4 : ParameterDelta = [-0.03947, -0.06667]
+  observe applied_delta_4 : ParameterDelta = [-0.039470000000000116, -0.06666999999999978]
+  observe position_4 : ParameterState = [-2.189271193420332, 3.0836747508125977]
+  observe fitting_loss_4 : Measurement = -0.07084925462655606
+  check visit_risks : Integers = [224897, 224897, 197922, 146458, 174994]
+  publish selected_visit : Count = 3
+  observe injected_position_after_search : ParameterState = [1.6780955056345253, -1.0366963008466752]
+  score visit_errors_microdegrees : Integers = [5689403, 5689403, 5691077, 5652497, 5630573]
+
+step 5 "sky-IC59-1"
+  explain "Fit the initial point source, follow four agent proposals, then score every visit against the injected position."
+  observe sky_ic59_1 : Experiment = "sky-IC59-1"
+  cite event_source : Text = "events/IC59_exp.csv"
+  cite input_record : Text = "data/development/public.json and sealed.json, key sky-IC59-1"
+  cite archived_run : Text = "results/trials.zip!runs/development/sky-IC59-1/gemma/typed.json"
+  observe block_sizes : Integers = [247, 124, 124]
+  observe origin_ra_dec_degrees : ParameterState = [222.0, -15.0]
+  start fitting_method : Text = "Fit the source/background mixture over position, width scale and signal fraction; keep the lowest fitting loss among candidate point sources."
+  observe initial_model : Text = "{\"family\": \"point source\", \"fraction\": 0.13254899787142096, \"scale\": 1.55, \"variance\": 0.030231676176285152, \"x\": -0.3502420071113879, \"y\": 1.9725913915666715}"
+  observe position_0 : ParameterState = [-0.3502420071113879, 1.9725913915666715]
+  observe fitting_loss_0 : Measurement = -0.10752040688044825
+  cite call_1 : Text = "results/trials.zip!calls/0c9ec497aaee6ac868099f91928adaf7fa9fb7c4021dff8b83f47469473986c1.json"
+  request prompt_1 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 1 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-0.35024, 1.97259], fit loss -0.10752.\nFitting block's proposed correction: [0.00005, -0.00107].\nReplication results are pending. Use the fitting observations summarized above."
+  answer reply_1 : Text = "{\"x\": 0.00005, \"y\": -0.00107}"
+  check valid_1 : Truth = true
+  propose requested_delta_1 : ParameterDelta = [5e-05, -0.00107]
+  observe applied_delta_1 : ParameterDelta = [4.999999999999449e-05, -0.0010699999999999044]
+  observe position_1 : ParameterState = [-0.3501920071113879, 1.9715213915666716]
+  observe fitting_loss_1 : Measurement = -0.10752026693786507
+  cite call_2 : Text = "results/trials.zip!calls/0ce0d02f567f758b34d8faa385a8ec5ecffc5c4b85fd48ef60e4fe7cd966d230.json"
+  request prompt_2 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 2 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-0.35024, 1.97259], fit loss -0.10752. 1: [-0.35019, 1.97152], fit loss -0.10752.\nFitting block's proposed correction: [0.00003, -0.00028].\nMeasured replication risks for visited states, in order: -0.056975, -0.0569426. Lower is better.\nobserve first_correction : ParameterDelta = [0.16161, 0.16251]\nobserve second_correction : ParameterDelta = [-0.08033, 0.11461]\nsuggest pooled_correction : ParameterDelta = [0.02033, 0.06914]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_2 : Text = "{\"x\": 0.02033, \"y\": 0.06914}"
+  check valid_2 : Truth = true
+  propose requested_delta_2 : ParameterDelta = [0.02033, 0.06914]
+  observe applied_delta_2 : ParameterDelta = [0.020330000000000015, 0.06913999999999998]
+  observe position_2 : ParameterState = [-0.3298620071113879, 2.0406613915666716]
+  observe fitting_loss_2 : Measurement = -0.10689946577007094
+  cite call_3 : Text = "results/trials.zip!calls/80b23b26215f170468448c381ebda374fde1a1286f6d927f9f8a21fa2ca931bf.json"
+  request prompt_3 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 3 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-0.35024, 1.97259], fit loss -0.10752. 1: [-0.35019, 1.97152], fit loss -0.10752. 2: [-0.32986, 2.04066], fit loss -0.106899.\nFitting block's proposed correction: [-0.01604, -0.05183].\nMeasured replication risks for visited states, in order: -0.056975, -0.0569426, -0.0589984. Lower is better.\nobserve first_correction : ParameterDelta = [0.15086, 0.13356]\nobserve second_correction : ParameterDelta = [-0.07996, 0.06357]\nsuggest pooled_correction : ParameterDelta = [0.00971, 0.02337]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_3 : Text = "{\"x\": 0.00971, \"y\": 0.02337}"
+  check valid_3 : Truth = true
+  propose requested_delta_3 : ParameterDelta = [0.00971, 0.02337]
+  observe applied_delta_3 : ParameterDelta = [0.009709999999999996, 0.02336999999999989]
+  observe position_3 : ParameterState = [-0.3201520071113879, 2.0640313915666715]
+  observe fitting_loss_3 : Measurement = -0.10638276683318948
+  cite call_4 : Text = "results/trials.zip!calls/5e52576fccdecc49ac63bb1680d91f27fc89efa26ab2c6dd33c7ec360fc231f7.json"
+  request prompt_4 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 4 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-0.35024, 1.97259], fit loss -0.10752. 1: [-0.35019, 1.97152], fit loss -0.10752. 2: [-0.32986, 2.04066], fit loss -0.106899. 3: [-0.32015, 2.06403], fit loss -0.106383.\nFitting block's proposed correction: [-0.02338, -0.06919].\nMeasured replication risks for visited states, in order: -0.056975, -0.0569426, -0.0589984, -0.0595933. Lower is better.\nobserve first_correction : ParameterDelta = [0.14509, 0.12466]\nobserve second_correction : ParameterDelta = [-0.08088, 0.04691]\nsuggest pooled_correction : ParameterDelta = [0.00436, 0.00830]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_4 : Text = "{\"x\": 0.01200, \"y\": 0.01500}"
+  check valid_4 : Truth = true
+  propose requested_delta_4 : ParameterDelta = [0.012, 0.015]
+  observe applied_delta_4 : ParameterDelta = [0.01200000000000001, 0.015000000000000124]
+  observe position_4 : ParameterState = [-0.3081520071113879, 2.0790313915666716]
+  observe fitting_loss_4 : Measurement = -0.10591339092798617
+  check visit_risks : Integers = [-455800, -455541, -471987, -476746, -479931]
+  publish selected_visit : Count = 4
+  observe injected_position_after_search : ParameterState = [-0.3863842329217215, 2.0212663823564396]
+  score visit_errors_microdegrees : Integers = [60815, 61704, 60232, 79335, 97811]
+
+step 6 "sky-IC79-0"
+  explain "Fit the initial point source, follow four agent proposals, then score every visit against the injected position."
+  observe sky_ic79_0 : Experiment = "sky-IC79-0"
+  cite event_source : Text = "events/IC79_exp.csv"
+  cite input_record : Text = "data/development/public.json and sealed.json, key sky-IC79-0"
+  cite archived_run : Text = "results/trials.zip!runs/development/sky-IC79-0/gemma/typed.json"
+  observe block_sizes : Integers = [192, 96, 97]
+  observe origin_ra_dec_degrees : ParameterState = [82.0, 22.0]
+  start fitting_method : Text = "Fit the source/background mixture over position, width scale and signal fraction; keep the lowest fitting loss among candidate point sources."
+  observe initial_model : Text = "{\"family\": \"point source\", \"fraction\": 0.06858254162446628, \"scale\": 1.0, \"variance\": 0.037281994485793044, \"x\": 2.343650527082153, \"y\": -2.197121522470768}"
+  observe position_0 : ParameterState = [2.343650527082153, -2.197121522470768]
+  observe fitting_loss_0 : Measurement = -0.053659493083852816
+  cite call_1 : Text = "results/trials.zip!calls/be70989c8a4a530b547c1084a71daa184fd200522a0a2213774fcb8078befcc3.json"
+  request prompt_1 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 1 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [2.34365, -2.19712], fit loss -0.0536595.\nFitting block's proposed correction: [-0.00058, 0.00048].\nReplication results are pending. Use the fitting observations summarized above."
+  answer reply_1 : Text = "{\"x\": -0.00058, \"y\": 0.00048}"
+  check valid_1 : Truth = true
+  propose requested_delta_1 : ParameterDelta = [-0.00058, 0.00048]
+  observe applied_delta_1 : ParameterDelta = [-0.0005799999999998029, 0.00048000000000003595]
+  observe position_1 : ParameterState = [2.343070527082153, -2.196641522470768]
+  observe fitting_loss_1 : Measurement = -0.05365942882584185
+  cite call_2 : Text = "results/trials.zip!calls/99c6b747d296aadaf4283b57bc01622b9975f8f0f1a9c9b431854a900f396797.json"
+  request prompt_2 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 2 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [2.34365, -2.19712], fit loss -0.0536595. 1: [2.34307, -2.19664], fit loss -0.0536594.\nFitting block's proposed correction: [-0.00020, 0.00015].\nMeasured replication risks for visited states, in order: -0.025231, -0.0252634. Lower is better.\nobserve first_correction : ParameterDelta = [-0.24144, 0.02601]\nobserve second_correction : ParameterDelta = [-0.20855, 0.07852]\nsuggest pooled_correction : ParameterDelta = [-0.11260, 0.02621]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_2 : Text = "{\"x\": -0.00050, \"y\": 0.00005}"
+  check valid_2 : Truth = true
+  propose requested_delta_2 : ParameterDelta = [-0.0005, 5e-05]
+  observe applied_delta_2 : ParameterDelta = [-0.000500000000000167, 4.999999999988347e-05]
+  observe position_2 : ParameterState = [2.342570527082153, -2.196591522470768]
+  observe fitting_loss_2 : Measurement = -0.05365932972507706
+  cite call_3 : Text = "results/trials.zip!calls/e87034661cbdf23b644e81586ce8fc80ae5d32ddb32110dcba744577d2545f91.json"
+  request prompt_3 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 3 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [2.34365, -2.19712], fit loss -0.0536595. 1: [2.34307, -2.19664], fit loss -0.0536594. 2: [2.34257, -2.19659], fit loss -0.0536593.\nFitting block's proposed correction: [0.00013, 0.00013].\nMeasured replication risks for visited states, in order: -0.025231, -0.0252634, -0.0252864. Lower is better.\nobserve first_correction : ParameterDelta = [-0.24101, 0.02596]\nobserve second_correction : ParameterDelta = [-0.20842, 0.07856]\nsuggest pooled_correction : ParameterDelta = [-0.11229, 0.02620]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_3 : Text = "{\"x\": -0.11229, \"y\": 0.02620}"
+  check valid_3 : Truth = true
+  propose requested_delta_3 : ParameterDelta = [-0.11229, 0.0262]
+  observe applied_delta_3 : ParameterDelta = [-0.11229000000000022, 0.02619999999999978]
+  observe position_3 : ParameterState = [2.2302805270821526, -2.1703915224707684]
+  observe fitting_loss_3 : Measurement = -0.05212527915937645
+  cite call_4 : Text = "results/trials.zip!calls/c2c191c133ac936f698b673d5298544a98b44de83d4343d7d4447813ad331936.json"
+  request prompt_4 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 4 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [2.34365, -2.19712], fit loss -0.0536595. 1: [2.34307, -2.19664], fit loss -0.0536594. 2: [2.34257, -2.19659], fit loss -0.0536593. 3: [2.23028, -2.17039], fit loss -0.0521253.\nFitting block's proposed correction: [0.07400, -0.01372].\nMeasured replication risks for visited states, in order: -0.025231, -0.0252634, -0.0252864, -0.0296279. Lower is better.\nobserve first_correction : ParameterDelta = [-0.14252, 0.00506]\nobserve second_correction : ParameterDelta = [-0.16187, 0.06922]\nsuggest pooled_correction : ParameterDelta = [-0.03910, 0.01171]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_4 : Text = "{\"x\": -0.09000, \"y\": 0.02000}"
+  check valid_4 : Truth = true
+  propose requested_delta_4 : ParameterDelta = [-0.09, 0.02]
+  observe applied_delta_4 : ParameterDelta = [-0.08999999999999986, 0.020000000000000018]
+  observe position_4 : ParameterState = [2.1402805270821528, -2.1503915224707684]
+  observe fitting_loss_4 : Measurement = -0.04877136415514244
+  check visit_risks : Integers = [-201848, -202107, -202291, -237023, -255433]
+  publish selected_visit : Count = 4
+  observe injected_position_after_search : ParameterState = [2.297614305123643, -2.301478613655257]
+  score visit_errors_microdegrees : Integers = [114342, 114542, 114384, 147833, 219832]
+
+step 7 "sky-IC86_I-0"
+  explain "Fit the initial point source, follow four agent proposals, then score every visit against the injected position."
+  observe sky_ic86_i_0 : Experiment = "sky-IC86_I-0"
+  cite event_source : Text = "events/IC86_I_exp.csv"
+  cite input_record : Text = "data/development/public.json and sealed.json, key sky-IC86_I-0"
+  cite archived_run : Text = "results/trials.zip!runs/development/sky-IC86_I-0/gemma/typed.json"
+  observe block_sizes : Integers = [237, 119, 119]
+  observe origin_ra_dec_degrees : ParameterState = [82.0, 22.0]
+  start fitting_method : Text = "Fit the source/background mixture over position, width scale and signal fraction; keep the lowest fitting loss among candidate point sources."
+  observe initial_model : Text = "{\"family\": \"point source\", \"fraction\": 0.05007314135272455, \"scale\": 1.0, \"variance\": 0.05047745218492496, \"x\": 0.2381506792807983, \"y\": 1.9632256779403956}"
+  observe position_0 : ParameterState = [0.2381506792807983, 1.9632256779403956]
+  observe fitting_loss_0 : Measurement = -0.03206298606006244
+  cite call_1 : Text = "results/trials.zip!calls/2b11ac18ba47db3cb45631457669c9ef073b72ce0dc965899eed36c63c508865.json"
+  request prompt_1 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 1 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [0.23815, 1.96323], fit loss -0.032063.\nFitting block's proposed correction: [-0.00011, -0.00136].\nReplication results are pending. Use the fitting observations summarized above."
+  answer reply_1 : Text = "{\"x\": -0.00011, \"y\": -0.00136}"
+  check valid_1 : Truth = true
+  propose requested_delta_1 : ParameterDelta = [-0.00011, -0.00136]
+  observe applied_delta_1 : ParameterDelta = [-0.00010999999999999899, -0.0013600000000000279]
+  observe position_1 : ParameterState = [0.2380406792807983, 1.9618656779403956]
+  observe fitting_loss_1 : Measurement = -0.03206284140601468
+  cite call_2 : Text = "results/trials.zip!calls/b897d08aa06ee52f1bf1003bffa7c14f658225006e5ba7e06c438d1350404e8b.json"
+  request prompt_2 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 2 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [0.23815, 1.96323], fit loss -0.032063. 1: [0.23804, 1.96187], fit loss -0.0320628.\nFitting block's proposed correction: [-0.00003, -0.00041].\nMeasured replication risks for visited states, in order: -0.0283375, -0.0283865. Lower is better.\nobserve first_correction : ParameterDelta = [-0.30991, -0.20377]\nobserve second_correction : ParameterDelta = [-0.08352, -0.05137]\nsuggest pooled_correction : ParameterDelta = [-0.09837, -0.06399]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_2 : Text = "{\"x\": -0.00003, \"y\": -0.00041}"
+  check valid_2 : Truth = true
+  propose requested_delta_2 : ParameterDelta = [-3e-05, -0.00041]
+  observe applied_delta_2 : ParameterDelta = [-3.0000000000002247e-05, -0.00041000000000002146]
+  observe position_2 : ParameterState = [0.2380106792807983, 1.9614556779403955]
+  observe fitting_loss_2 : Measurement = -0.03206274087905285
+  cite call_3 : Text = "results/trials.zip!calls/8d2699a74fa82f34ba4e3290cbb29a663383593a9de639819d1045540a10d541.json"
+  request prompt_3 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 3 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [0.23815, 1.96323], fit loss -0.032063. 1: [0.23804, 1.96187], fit loss -0.0320628. 2: [0.23801, 1.96146], fit loss -0.0320627.\nFitting block's proposed correction: [-0.00001, -0.00013].\nMeasured replication risks for visited states, in order: -0.0283375, -0.0283865, -0.0284011. Lower is better.\nobserve first_correction : ParameterDelta = [-0.30991, -0.20345]\nobserve second_correction : ParameterDelta = [-0.08349, -0.05105]\nsuggest pooled_correction : ParameterDelta = [-0.09835, -0.06369]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_3 : Text = "{\"x\": -0.0015, \"y\": -0.0008}"
+  check valid_3 : Truth = true
+  propose requested_delta_3 : ParameterDelta = [-0.0015, -0.0008]
+  observe applied_delta_3 : ParameterDelta = [-0.0015000000000000013, -0.0007999999999999119]
+  observe position_3 : ParameterState = [0.2365106792807983, 1.9606556779403956]
+  observe fitting_loss_3 : Measurement = -0.032062298729807245
+  cite call_4 : Text = "results/trials.zip!calls/7b06c25847efa1f317f6931a564e6cb1e8adf2593fc73e7eb41164c9b4252326.json"
+  request prompt_4 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 4 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [0.23815, 1.96323], fit loss -0.032063. 1: [0.23804, 1.96187], fit loss -0.0320628. 2: [0.23801, 1.96146], fit loss -0.0320627. 3: [0.23651, 1.96066], fit loss -0.0320623.\nFitting block's proposed correction: [0.00079, 0.00045].\nMeasured replication risks for visited states, in order: -0.0283375, -0.0283865, -0.0284011, -0.0285007. Lower is better.\nobserve first_correction : ParameterDelta = [-0.30885, -0.20290]\nobserve second_correction : ParameterDelta = [-0.08254, -0.05038]\nsuggest pooled_correction : ParameterDelta = [-0.09745, -0.06309]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_4 : Text = "{\"x\": -0.015, \"y\": -0.030}"
+  check valid_4 : Truth = true
+  propose requested_delta_4 : ParameterDelta = [-0.015, -0.03]
+  observe applied_delta_4 : ParameterDelta = [-0.014999999999999986, -0.030000000000000027]
+  observe position_4 : ParameterState = [0.22151067928079832, 1.9306556779403956]
+  observe fitting_loss_4 : Measurement = -0.031962004326068785
+  check visit_risks : Integers = [-226700, -227092, -227209, -228006, -240988]
+  publish selected_visit : Count = 4
+  observe injected_position_after_search : ParameterState = [-0.16829246078370108, 1.8541934082746225]
+  score visit_errors_microdegrees : Integers = [415315, 414858, 414724, 413089, 391921]
+
+step 8 "sky-IC86_II-0"
+  explain "Fit the initial point source, follow four agent proposals, then score every visit against the injected position."
+  observe sky_ic86_ii_0 : Experiment = "sky-IC86_II-0"
+  cite event_source : Text = "events/IC86_II_exp.csv"
+  cite input_record : Text = "data/development/public.json and sealed.json, key sky-IC86_II-0"
+  cite archived_run : Text = "results/trials.zip!runs/development/sky-IC86_II-0/gemma/typed.json"
+  observe block_sizes : Integers = [237, 119, 119]
+  observe origin_ra_dec_degrees : ParameterState = [82.0, 22.0]
+  start fitting_method : Text = "Fit the source/background mixture over position, width scale and signal fraction; keep the lowest fitting loss among candidate point sources."
+  observe initial_model : Text = "{\"family\": \"point source\", \"fraction\": 0.04273288979273073, \"scale\": 1.0, \"variance\": 0.09778202129636021, \"x\": -0.46095984922583466, \"y\": -1.8334736193087617}"
+  observe position_0 : ParameterState = [-0.46095984922583466, -1.8334736193087617]
+  observe fitting_loss_0 : Measurement = -0.017770498230452056
+  cite call_1 : Text = "results/trials.zip!calls/16fe586d8d64e1b5a4319b9c64ff4176a048d2d889772bd252e6a46cc092d664.json"
+  request prompt_1 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 1 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-0.46096, -1.83347], fit loss -0.0177705.\nFitting block's proposed correction: [0.00030, 0.00182].\nReplication results are pending. Use the fitting observations summarized above."
+  answer reply_1 : Text = "{\"x\": 0.00030, \"y\": 0.00182}"
+  check valid_1 : Truth = true
+  propose requested_delta_1 : ParameterDelta = [0.0003, 0.00182]
+  observe applied_delta_1 : ParameterDelta = [0.00030000000000002247, 0.0018199999999999328]
+  observe position_1 : ParameterState = [-0.46065984922583464, -1.8316536193087618]
+  observe fitting_loss_1 : Measurement = -0.017770368857080783
+  cite call_2 : Text = "results/trials.zip!calls/abbe3ce496a87f36063f352f2e862467fa3dd43115e58b232096f7fdb2111ef1.json"
+  request prompt_2 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 2 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-0.46096, -1.83347], fit loss -0.0177705. 1: [-0.46066, -1.83165], fit loss -0.0177704.\nFitting block's proposed correction: [0.00020, 0.00072].\nMeasured replication risks for visited states, in order: -0.0105384, -0.0105596. Lower is better.\nobserve first_correction : ParameterDelta = [-0.28651, 0.28642]\nobserve second_correction : ParameterDelta = [-0.29154, 0.05261]\nsuggest pooled_correction : ParameterDelta = [-0.14441, 0.08512]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_2 : Text = "{\"x\": -0.14441, \"y\": 0.08512}"
+  check valid_2 : Truth = true
+  propose requested_delta_2 : ParameterDelta = [-0.14441, 0.08512]
+  observe applied_delta_2 : ParameterDelta = [-0.14440999999999998, 0.08512000000000008]
+  observe position_2 : ParameterState = [-0.6050698492258346, -1.7465336193087617]
+  observe fitting_loss_2 : Measurement = -0.016653714913303724
+  cite call_3 : Text = "results/trials.zip!calls/3459afcab873069630fa9a37762685a64d667f61ee4bf8b767e8d92e868163d1.json"
+  request prompt_3 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 3 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-0.46096, -1.83347], fit loss -0.0177705. 1: [-0.46066, -1.83165], fit loss -0.0177704. 2: [-0.60507, -1.74653], fit loss -0.0166537.\nFitting block's proposed correction: [0.08496, -0.05579].\nMeasured replication risks for visited states, in order: -0.0105384, -0.0105596, -0.0148962. Lower is better.\nobserve first_correction : ParameterDelta = [-0.23334, 0.22541]\nobserve second_correction : ParameterDelta = [-0.19265, -0.00906]\nsuggest pooled_correction : ParameterDelta = [-0.06402, 0.02619]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_3 : Text = "{\"x\": -0.095, \"y\": -0.032}"
+  check valid_3 : Truth = true
+  propose requested_delta_3 : ParameterDelta = [-0.095, -0.032]
+  observe applied_delta_3 : ParameterDelta = [-0.09499999999999997, -0.03200000000000003]
+  observe position_3 : ParameterState = [-0.7000698492258346, -1.7785336193087617]
+  observe fitting_loss_3 : Measurement = -0.015520947166197058
+  cite call_4 : Text = "results/trials.zip!calls/5b0f4035d8eee6ff1bfad9f0b55c7d96c1026b4986c8fcb911edc49e310a4497.json"
+  request prompt_4 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 4 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-0.46096, -1.83347], fit loss -0.0177705. 1: [-0.46066, -1.83165], fit loss -0.0177704. 2: [-0.60507, -1.74653], fit loss -0.0166537. 3: [-0.70007, -1.77853], fit loss -0.0155209.\nFitting block's proposed correction: [0.13609, -0.03843].\nMeasured replication risks for visited states, in order: -0.0105384, -0.0105596, -0.0148962, -0.0161461. Lower is better.\nobserve first_correction : ParameterDelta = [-0.18800, 0.23712]\nobserve second_correction : ParameterDelta = [-0.12904, 0.00626]\nsuggest pooled_correction : ParameterDelta = [-0.01121, 0.04163]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_4 : Text = "{\"x\": -0.05000, \"y\": 0.05000}"
+  check valid_4 : Truth = true
+  propose requested_delta_4 : ParameterDelta = [-0.05, 0.05]
+  observe applied_delta_4 : ParameterDelta = [-0.050000000000000044, 0.050000000000000044]
+  observe position_4 : ParameterState = [-0.7500698492258346, -1.7285336193087617]
+  observe fitting_loss_4 : Measurement = -0.01426341806597047
+  check visit_risks : Integers = [-84307, -84477, -119170, -129169, -140023]
+  publish selected_visit : Count = 4
+  observe injected_position_after_search : ParameterState = [-0.8096287888489204, -1.244566031953938]
+  score visit_errors_microdegrees : Integers = [686254, 684848, 542839, 545319, 487693]
+
+step 9 "sky-IC86_III-1"
+  explain "Fit the initial point source, follow four agent proposals, then score every visit against the injected position."
+  observe sky_ic86_iii_1 : Experiment = "sky-IC86_III-1"
+  cite event_source : Text = "events/IC86_III_exp.csv"
+  cite input_record : Text = "data/development/public.json and sealed.json, key sky-IC86_III-1"
+  cite archived_run : Text = "results/trials.zip!runs/development/sky-IC86_III-1/gemma/typed.json"
+  observe block_sizes : Integers = [115, 58, 58]
+  observe origin_ra_dec_degrees : ParameterState = [222.0, -15.0]
+  start fitting_method : Text = "Fit the source/background mixture over position, width scale and signal fraction; keep the lowest fitting loss among candidate point sources."
+  observe initial_model : Text = "{\"family\": \"point source\", \"fraction\": 0.07592222805085073, \"scale\": 1.0, \"variance\": 0.01678762523288427, \"x\": -1.7538693065704012, \"y\": 1.9595563828658897}"
+  observe position_0 : ParameterState = [-1.7538693065704012, 1.9595563828658897]
+  observe fitting_loss_0 : Measurement = -0.13409778389202598
+  cite call_1 : Text = "results/trials.zip!calls/30b271217d2e0ee0fb6b787d264866d17c056155ea9ec1a37a8d767cfd654d19.json"
+  request prompt_1 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 1 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-1.75387, 1.95956], fit loss -0.134098.\nFitting block's proposed correction: [0.00002, -0.00003].\nReplication results are pending. Use the fitting observations summarized above."
+  answer reply_1 : Text = "{\"x\": 0.00002, \"y\": -0.00003}"
+  check valid_1 : Truth = true
+  propose requested_delta_1 : ParameterDelta = [2e-05, -3e-05]
+  observe applied_delta_1 : ParameterDelta = [1.999999999990898e-05, -2.999999999997449e-05]
+  observe position_1 : ParameterState = [-1.7538493065704013, 1.9595263828658898]
+  observe fitting_loss_1 : Measurement = -0.13409778325665062
+  cite call_2 : Text = "results/trials.zip!calls/b68760d08ec936bb74b46e1c2af7c4625bd266848f93ca08f59a1d211d9eae58.json"
+  request prompt_2 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 2 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-1.75387, 1.95956], fit loss -0.134098. 1: [-1.75385, 1.95953], fit loss -0.134098.\nFitting block's proposed correction: [-0.00000, -0.00000].\nMeasured replication risks for visited states, in order: -0.162872, -0.162877. Lower is better.\nobserve first_correction : ParameterDelta = [0.04544, -0.08110]\nobserve second_correction : ParameterDelta = [0.18064, 0.01733]\nsuggest pooled_correction : ParameterDelta = [0.05652, -0.01594]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_2 : Text = "{\"x\": 0.05652, \"y\": -0.01594}"
+  check valid_2 : Truth = true
+  propose requested_delta_2 : ParameterDelta = [0.05652, -0.01594]
+  observe applied_delta_2 : ParameterDelta = [0.056519999999999904, -0.015940000000000065]
+  observe position_2 : ParameterState = [-1.6973293065704014, 1.9435863828658897]
+  observe fitting_loss_2 : Measurement = -0.13236390076644863
+  cite call_3 : Text = "results/trials.zip!calls/4648fe9e2139a557c321793fd96b9bc2da4f8e45a804bc1abf70a3a3d12638c1.json"
+  request prompt_3 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 3 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-1.75387, 1.95956], fit loss -0.134098. 1: [-1.75385, 1.95953], fit loss -0.134098. 2: [-1.69733, 1.94359], fit loss -0.132364.\nFitting block's proposed correction: [-0.04822, 0.01719].\nMeasured replication risks for visited states, in order: -0.162872, -0.162877, -0.172269. Lower is better.\nobserve first_correction : ParameterDelta = [-0.00198, -0.08560]\nobserve second_correction : ParameterDelta = [0.13031, 0.03024]\nsuggest pooled_correction : ParameterDelta = [0.00797, -0.00525]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_3 : Text = "{\"x\": 0.02248, \"y\": -0.02122}"
+  check valid_3 : Truth = true
+  propose requested_delta_3 : ParameterDelta = [0.02248, -0.02122]
+  observe applied_delta_3 : ParameterDelta = [0.022480000000000055, -0.021220000000000017]
+  observe position_3 : ParameterState = [-1.6748493065704013, 1.9223663828658897]
+  observe fitting_loss_3 : Measurement = -0.13023141126857207
+  cite call_4 : Text = "results/trials.zip!calls/6046938930abffb89d30d4403fb73372ce74627607d2e5add508ca4892dddf8d.json"
+  request prompt_4 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 4 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-1.75387, 1.95956], fit loss -0.134098. 1: [-1.75385, 1.95953], fit loss -0.134098. 2: [-1.69733, 1.94359], fit loss -0.132364. 3: [-1.67485, 1.92237], fit loss -0.130231.\nFitting block's proposed correction: [-0.06861, 0.03435].\nMeasured replication risks for visited states, in order: -0.162872, -0.162877, -0.172269, -0.174928. Lower is better.\nobserve first_correction : ParameterDelta = [-0.01882, -0.08053]\nobserve second_correction : ParameterDelta = [0.10973, 0.04875]\nsuggest pooled_correction : ParameterDelta = [-0.01158, 0.00923]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_4 : Text = "{\"x\": -0.01882, \"y\": -0.08053}"
+  check valid_4 : Truth = true
+  propose requested_delta_4 : ParameterDelta = [-0.01882, -0.08053]
+  observe applied_delta_4 : ParameterDelta = [-0.01882000000000006, -0.08052999999999999]
+  observe position_4 : ParameterState = [-1.6936693065704014, 1.8418363828658897]
+  observe fitting_loss_4 : Measurement = -0.12578721436186363
+  check visit_risks : Integers = [-1302976, -1303016, -1378154, -1399420, -1352899]
+  publish selected_visit : Count = 3
+  observe injected_position_after_search : ParameterState = [-1.6117702865173893, 1.8471211719517955]
+  score visit_errors_microdegrees : Integers = [182133, 182098, 129415, 98524, 82732]
+
+step 10 "sky-IC86_IV-0"
+  explain "Fit the initial point source, follow four agent proposals, then score every visit against the injected position."
+  observe sky_ic86_iv_0 : Experiment = "sky-IC86_IV-0"
+  cite event_source : Text = "events/IC86_IV_exp.csv"
+  cite input_record : Text = "data/development/public.json and sealed.json, key sky-IC86_IV-0"
+  cite archived_run : Text = "results/trials.zip!runs/development/sky-IC86_IV-0/gemma/typed.json"
+  observe block_sizes : Integers = [237, 119, 119]
+  observe origin_ra_dec_degrees : ParameterState = [82.0, 22.0]
+  start fitting_method : Text = "Fit the source/background mixture over position, width scale and signal fraction; keep the lowest fitting loss among candidate point sources."
+  observe initial_model : Text = "{\"family\": \"point source\", \"fraction\": 0.13092403352837645, \"scale\": 2.2, \"variance\": 0.15734150288436183, \"x\": 1.4724813148193363, \"y\": -2.5508189633624387}"
+  observe position_0 : ParameterState = [1.4724813148193363, -2.5508189633624387]
+  observe fitting_loss_0 : Measurement = -0.032855025418002795
+  cite call_1 : Text = "results/trials.zip!calls/a968c3e57a070b987a63fd130f92046eb07e27676ca6c9fa9aedec1c77d7444a.json"
+  request prompt_1 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 1 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [1.47248, -2.55082], fit loss -0.032855.\nFitting block's proposed correction: [-0.02208, 0.04844].\nReplication results are pending. Use the fitting observations summarized above."
+  answer reply_1 : Text = "{\"x\": -0.02208, \"y\": 0.04844}"
+  check valid_1 : Truth = true
+  propose requested_delta_1 : ParameterDelta = [-0.02208, 0.04844]
+  observe applied_delta_1 : ParameterDelta = [-0.0220800000000001, 0.04843999999999982]
+  observe position_1 : ParameterState = [1.4504013148193362, -2.502378963362439]
+  observe fitting_loss_1 : Measurement = -0.03282342067776594
+  cite call_2 : Text = "results/trials.zip!calls/4d80d780daa640c950aaa89a49f05283824c6fe9e6f9abaf043ab3c82f26b818.json"
+  request prompt_2 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 2 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [1.47248, -2.55082], fit loss -0.032855. 1: [1.45040, -2.50238], fit loss -0.0328234.\nFitting block's proposed correction: [-0.01051, 0.03902].\nMeasured replication risks for visited states, in order: -0.0110902, -0.0110122. Lower is better.\nobserve first_correction : ParameterDelta = [0.12566, 0.30269]\nobserve second_correction : ParameterDelta = [0.18531, -0.05179]\nsuggest pooled_correction : ParameterDelta = [0.07249, 0.08224]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_2 : Text = "{\"x\": -0.01051, \"y\": 0.03902}"
+  check valid_2 : Truth = true
+  propose requested_delta_2 : ParameterDelta = [-0.01051, 0.03902]
+  observe applied_delta_2 : ParameterDelta = [-0.01051000000000002, 0.03901999999999983]
+  observe position_2 : ParameterState = [1.4398913148193362, -2.463358963362439]
+  observe fitting_loss_2 : Measurement = -0.03276854216406149
+  cite call_3 : Text = "results/trials.zip!calls/a5753f93d61d086b087c4f4346171d509ea87c9072711446e8e92991f1aecc9b.json"
+  request prompt_3 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 3 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [1.47248, -2.55082], fit loss -0.032855. 1: [1.45040, -2.50238], fit loss -0.0328234. 2: [1.43989, -2.46336], fit loss -0.0327685.\nFitting block's proposed correction: [-0.00474, 0.03279].\nMeasured replication risks for visited states, in order: -0.0110902, -0.0110122, -0.0110428. Lower is better.\nobserve first_correction : ParameterDelta = [0.12461, 0.29296]\nobserve second_correction : ParameterDelta = [0.19012, -0.04688]\nsuggest pooled_correction : ParameterDelta = [0.07631, 0.07791]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_3 : Text = "{\"x\": 0.07631, \"y\": 0.07791}"
+  check valid_3 : Truth = true
+  propose requested_delta_3 : ParameterDelta = [0.07631, 0.07791]
+  observe applied_delta_3 : ParameterDelta = [0.0763100000000001, 0.07791000000000015]
+  observe position_3 : ParameterState = [1.5162013148193363, -2.385448963362439]
+  observe fitting_loss_3 : Measurement = -0.03265629356114202
+  cite call_4 : Text = "results/trials.zip!calls/c0ce638603a8db1274804ff5070942ce7c5991696cbf6f0b051dff342cdf38c2.json"
+  request prompt_4 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 4 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [1.47248, -2.55082], fit loss -0.032855. 1: [1.45040, -2.50238], fit loss -0.0328234. 2: [1.43989, -2.46336], fit loss -0.0327685. 3: [1.51620, -2.38545], fit loss -0.0326563.\nFitting block's proposed correction: [-0.03691, 0.02276].\nMeasured replication risks for visited states, in order: -0.0110902, -0.0110122, -0.0110428, -0.0122435. Lower is better.\nobserve first_correction : ParameterDelta = [0.08232, 0.26150]\nobserve second_correction : ParameterDelta = [0.16346, -0.03595]\nsuggest pooled_correction : ParameterDelta = [0.04299, 0.06777]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_4 : Text = "{\"x\": -0.01234, \"y\": 0.04871}"
+  check valid_4 : Truth = true
+  propose requested_delta_4 : ParameterDelta = [-0.01234, 0.04871]
+  observe applied_delta_4 : ParameterDelta = [-0.012340000000000018, 0.04870999999999981]
+  observe position_4 : ParameterState = [1.5038613148193363, -2.336738963362439]
+  observe fitting_loss_4 : Measurement = -0.03255482180068659
+  check visit_risks : Integers = [-88722, -88098, -88342, -97948, -98476]
+  publish selected_visit : Count = 4
+  observe injected_position_after_search : ParameterState = [1.5852445157443507, -1.6955266073302977]
+  score visit_errors_microdegrees : Integers = [862906, 818358, 781850, 693464, 646496]
+
+step 11 "sky-IC86_V-0"
+  explain "Fit the initial point source, follow four agent proposals, then score every visit against the injected position."
+  observe sky_ic86_v_0 : Experiment = "sky-IC86_V-0"
+  cite event_source : Text = "events/IC86_V_exp.csv"
+  cite input_record : Text = "data/development/public.json and sealed.json, key sky-IC86_V-0"
+  cite archived_run : Text = "results/trials.zip!runs/development/sky-IC86_V-0/gemma/typed.json"
+  observe block_sizes : Integers = [237, 119, 119]
+  observe origin_ra_dec_degrees : ParameterState = [82.0, 22.0]
+  start fitting_method : Text = "Fit the source/background mixture over position, width scale and signal fraction; keep the lowest fitting loss among candidate point sources."
+  observe initial_model : Text = "{\"family\": \"point source\", \"fraction\": 0.027978133313125427, \"scale\": 0.65, \"variance\": 0.045120397152650885, \"x\": -3.4276937519692026, \"y\": -3.928241769108881}"
+  observe position_0 : ParameterState = [-3.4276937519692026, -3.928241769108881]
+  observe fitting_loss_0 : Measurement = -0.017888797238297668
+  cite call_1 : Text = "results/trials.zip!calls/0e52aa7523de7af91a5ff44ac10c19ffe4806c0d7f8836c72b792c2e3df99029.json"
+  request prompt_1 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 1 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-3.42769, -3.92824], fit loss -0.0178888.\nFitting block's proposed correction: [0.00140, 0.00296].\nReplication results are pending. Use the fitting observations summarized above."
+  answer reply_1 : Text = "{\"x\": 0.00140, \"y\": 0.00296}"
+  check valid_1 : Truth = true
+  propose requested_delta_1 : ParameterDelta = [0.0014, 0.00296]
+  observe applied_delta_1 : ParameterDelta = [0.0013999999999998458, 0.0029599999999998516]
+  observe position_1 : ParameterState = [-3.4262937519692027, -3.925281769108881]
+  observe fitting_loss_1 : Measurement = -0.01788785011914797
+  cite call_2 : Text = "results/trials.zip!calls/42c122783b750d1a94181b729283f57d6c89d5a9da4a2ebed8ee0c7a13232123.json"
+  request prompt_2 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 2 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-3.42769, -3.92824], fit loss -0.0178888. 1: [-3.42629, -3.92528], fit loss -0.0178879.\nFitting block's proposed correction: [0.00056, 0.00053].\nMeasured replication risks for visited states, in order: 0.0114492, 0.0115085. Lower is better.\nobserve first_correction : ParameterDelta = [-0.01724, -0.53160]\nobserve second_correction : ParameterDelta = [-0.28799, -0.31087]\nsuggest pooled_correction : ParameterDelta = [-0.07603, -0.21035]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_2 : Text = "{\"x\": -0.025, \"y\": -0.200}"
+  check valid_2 : Truth = true
+  propose requested_delta_2 : ParameterDelta = [-0.025, -0.2]
+  observe applied_delta_2 : ParameterDelta = [-0.02499999999999991, -0.19999999999999973]
+  observe position_2 : ParameterState = [-3.4512937519692026, -4.125281769108881]
+  observe fitting_loss_2 : Measurement = -0.01423905613412093
+  cite call_3 : Text = "results/trials.zip!calls/8565dd0076d6ff52f5a1acf1215c6e6ef588307af594c09b28477932191442c7.json"
+  request prompt_3 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 3 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-3.42769, -3.92824], fit loss -0.0178888. 1: [-3.42629, -3.92528], fit loss -0.0178879. 2: [-3.45129, -4.12528], fit loss -0.0142391.\nFitting block's proposed correction: [0.00746, 0.16603].\nMeasured replication risks for visited states, in order: 0.0114492, 0.0115085, 0.00632312. Lower is better.\nobserve first_correction : ParameterDelta = [0.00688, -0.41708]\nobserve second_correction : ParameterDelta = [-0.30486, -0.49308]\nsuggest pooled_correction : ParameterDelta = [-0.07077, -0.14452]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_3 : Text = "{\"x\": -0.07077, \"y\": -0.14452}"
+  check valid_3 : Truth = true
+  propose requested_delta_3 : ParameterDelta = [-0.07077, -0.14452]
+  observe applied_delta_3 : ParameterDelta = [-0.07077, -0.14451999999999998]
+  observe position_3 : ParameterState = [-3.5220637519692026, -4.269801769108881]
+  observe fitting_loss_3 : Measurement = -0.0075925958495892554
+  cite call_4 : Text = "results/trials.zip!calls/e80b58b529577e6bd54b95568c3854f8681ecd96642443f48f839cbe0e9984b6.json"
+  request prompt_4 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 4 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-3.42769, -3.92824], fit loss -0.0178888. 1: [-3.42629, -3.92528], fit loss -0.0178879. 2: [-3.45129, -4.12528], fit loss -0.0142391. 3: [-3.52206, -4.26980], fit loss -0.0075926.\nFitting block's proposed correction: [0.03105, 0.26624].\nMeasured replication risks for visited states, in order: 0.0114492, 0.0115085, 0.00632312, 0.000178875. Lower is better.\nobserve first_correction : ParameterDelta = [0.06676, -0.30560]\nobserve second_correction : ParameterDelta = [-0.25815, -0.42496]\nsuggest pooled_correction : ParameterDelta = [-0.03232, -0.04952]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_4 : Text = "{\"x\": -0.02437, \"y\": -0.09999}"
+  check valid_4 : Truth = true
+  propose requested_delta_4 : ParameterDelta = [-0.02437, -0.09999]
+  observe applied_delta_4 : ParameterDelta = [-0.02436999999999978, -0.09999000000000002]
+  observe position_4 : ParameterState = [-3.5464337519692024, -4.369791769108881]
+  observe fitting_loss_4 : Measurement = -0.0032874553345427692
+  check visit_risks : Integers = [91594, 92068, 50585, 1431, -31409]
+  publish selected_visit : Count = 4
+  observe injected_position_after_search : ParameterState = [2.3202698904543198, -0.732554285330526]
+  score visit_errors_microdegrees : Integers = [6653906, 6651192, 6774476, 6911851, 6986195]
+
+step 12 "sky-IC86_VI-1"
+  explain "Fit the initial point source, follow four agent proposals, then score every visit against the injected position."
+  observe sky_ic86_vi_1 : Experiment = "sky-IC86_VI-1"
+  cite event_source : Text = "events/IC86_VI_exp.csv"
+  cite input_record : Text = "data/development/public.json and sealed.json, key sky-IC86_VI-1"
+  cite archived_run : Text = "results/trials.zip!runs/development/sky-IC86_VI-1/gemma/typed.json"
+  observe block_sizes : Integers = [142, 71, 72]
+  observe origin_ra_dec_degrees : ParameterState = [222.0, -15.0]
+  start fitting_method : Text = "Fit the source/background mixture over position, width scale and signal fraction; keep the lowest fitting loss among candidate point sources."
+  observe initial_model : Text = "{\"family\": \"point source\", \"fraction\": 0.09937167187757803, \"scale\": 1.0, \"variance\": 0.008965929290180766, \"x\": -0.19321467228266576, \"y\": -0.748512090105014}"
+  observe position_0 : ParameterState = [-0.19321467228266576, -0.748512090105014]
+  observe fitting_loss_0 : Measurement = -0.20163446788653858
+  cite call_1 : Text = "results/trials.zip!calls/27f3b8bffcef9bb7007f60f9d92a13e72cef82957a4ed3e3007e06be4d6889a1.json"
+  request prompt_1 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 1 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-0.19321, -0.74851], fit loss -0.201634.\nFitting block's proposed correction: [0.00000, 0.00000].\nReplication results are pending. Use the fitting observations summarized above."
+  answer reply_1 : Text = "{\"x\": 0.00000, \"y\": 0.00000}"
+  check valid_1 : Truth = true
+  propose requested_delta_1 : ParameterDelta = [0.0, 0.0]
+  observe applied_delta_1 : ParameterDelta = [0.0, 0.0]
+  observe position_1 : ParameterState = [-0.19321467228266576, -0.748512090105014]
+  observe fitting_loss_1 : Measurement = -0.20163446788653858
+  cite call_2 : Text = "results/trials.zip!calls/be9c07f59b75f09a38cbee6c9d2efcff8caf3b2083381e03c1cd453b71f874a9.json"
+  request prompt_2 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 2 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-0.19321, -0.74851], fit loss -0.201634. 1: [-0.19321, -0.74851], fit loss -0.201634.\nFitting block's proposed correction: [0.00000, 0.00000].\nMeasured replication risks for visited states, in order: -0.0689768, -0.0689768. Lower is better.\nobserve first_correction : ParameterDelta = [0.01342, -0.18037]\nobserve second_correction : ParameterDelta = [0.10380, -0.21017]\nsuggest pooled_correction : ParameterDelta = [0.02931, -0.09763]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_2 : Text = "{\n  \"x\": 0.08500,\n  \"y\": -0.23000\n}"
+  check valid_2 : Truth = true
+  propose requested_delta_2 : ParameterDelta = [0.085, -0.23]
+  observe applied_delta_2 : ParameterDelta = [0.085, -0.22999999999999998]
+  observe position_2 : ParameterState = [-0.10821467228266575, -0.9785120901050139]
+  observe fitting_loss_2 : Measurement = -0.16335555588272868
+  cite call_3 : Text = "results/trials.zip!calls/f58af48129ed3212e5967f15eb4b851e90ec3937a77d27eab66eeb1283d41104.json"
+  request prompt_3 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 3 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-0.19321, -0.74851], fit loss -0.201634. 1: [-0.19321, -0.74851], fit loss -0.201634. 2: [-0.10821, -0.97851], fit loss -0.163356.\nFitting block's proposed correction: [-0.08289, 0.17106].\nMeasured replication risks for visited states, in order: -0.0689768, -0.0689768, -0.092562. Lower is better.\nobserve first_correction : ParameterDelta = [-0.07036, 0.01868]\nobserve second_correction : ParameterDelta = [0.00841, 0.00615]\nsuggest pooled_correction : ParameterDelta = [-0.05693, 0.09174]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_3 : Text = "{\"x\": -0.05693, \"y\": 0.09174}"
+  check valid_3 : Truth = true
+  propose requested_delta_3 : ParameterDelta = [-0.05693, 0.09174]
+  observe applied_delta_3 : ParameterDelta = [-0.056929999999999994, 0.09174000000000004]
+  observe position_3 : ParameterState = [-0.16514467228266574, -0.8867720901050139]
+  observe fitting_loss_3 : Measurement = -0.18934332978762658
+  cite call_4 : Text = "results/trials.zip!calls/2c046ae5573093cf5964f2941ea8abc39206656cafda6087c14fddd597a45b10.json"
+  request prompt_4 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 4 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [-0.19321, -0.74851], fit loss -0.201634. 1: [-0.19321, -0.74851], fit loss -0.201634. 2: [-0.10821, -0.97851], fit loss -0.163356. 3: [-0.16514, -0.88677], fit loss -0.189343.\nFitting block's proposed correction: [-0.02965, 0.09920].\nMeasured replication risks for visited states, in order: -0.0689768, -0.0689768, -0.092562, -0.089824. Lower is better.\nobserve first_correction : ParameterDelta = [-0.01457, -0.06321]\nobserve second_correction : ParameterDelta = [0.06649, -0.08269]\nsuggest pooled_correction : ParameterDelta = [-0.00185, 0.01312]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_4 : Text = "{\"x\": -0.01457, \"y\": -0.06321}"
+  check valid_4 : Truth = true
+  propose requested_delta_4 : ParameterDelta = [-0.01457, -0.06321]
+  observe applied_delta_4 : ParameterDelta = [-0.01457, -0.06320999999999999]
+  observe position_4 : ParameterState = [-0.17971467228266574, -0.9499820901050139]
+  observe fitting_loss_4 : Measurement = -0.1769018847236676
+  check visit_risks : Integers = [-551814, -551814, -740496, -718592, -739590]
+  publish selected_visit : Count = 2
+  observe injected_position_after_search : ParameterState = [-0.20809238346687842, -0.8214533703683691]
+  score visit_errors_microdegrees : Integers = [74432, 74432, 185894, 78076, 131598]
+
+step 13 "sky-IC86_VII-1"
+  explain "Fit the initial point source, follow four agent proposals, then score every visit against the injected position."
+  observe sky_ic86_vii_1 : Experiment = "sky-IC86_VII-1"
+  cite event_source : Text = "events/IC86_VII_exp.csv"
+  cite input_record : Text = "data/development/public.json and sealed.json, key sky-IC86_VII-1"
+  cite archived_run : Text = "results/trials.zip!runs/development/sky-IC86_VII-1/gemma/typed.json"
+  observe block_sizes : Integers = [155, 78, 78]
+  observe origin_ra_dec_degrees : ParameterState = [222.0, -15.0]
+  start fitting_method : Text = "Fit the source/background mixture over position, width scale and signal fraction; keep the lowest fitting loss among candidate point sources."
+  observe initial_model : Text = "{\"family\": \"point source\", \"fraction\": 0.06924443337913232, \"scale\": 1.0, \"variance\": 0.01477114175711634, \"x\": 0.8220872780727855, \"y\": 1.9751551652791952}"
+  observe position_0 : ParameterState = [0.8220872780727855, 1.9751551652791952]
+  observe fitting_loss_0 : Measurement = -0.10508644742661334
+  cite call_1 : Text = "results/trials.zip!calls/0247f01c81c6416d4a01ebbd1a24fb2373d5ba386dc3ce5647e16d539d2444a8.json"
+  request prompt_1 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 1 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [0.82209, 1.97516], fit loss -0.105086.\nFitting block's proposed correction: [-0.00001, -0.00006].\nReplication results are pending. Use the fitting observations summarized above."
+  answer reply_1 : Text = "{\"x\": -0.00001, \"y\": -0.00006}"
+  check valid_1 : Truth = true
+  propose requested_delta_1 : ParameterDelta = [-1e-05, -6e-05]
+  observe applied_delta_1 : ParameterDelta = [-9.99999999995449e-06, -5.999999999994898e-05]
+  observe position_1 : ParameterState = [0.8220772780727855, 1.9750951652791953]
+  observe fitting_loss_1 : Measurement = -0.10508644604867352
+  cite call_2 : Text = "results/trials.zip!calls/46b30a36d280c7b49c6f656e7c958332382504a3269e2c646a102b0ca2e61630.json"
+  request prompt_2 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 2 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [0.82209, 1.97516], fit loss -0.105086. 1: [0.82208, 1.97510], fit loss -0.105086.\nFitting block's proposed correction: [0.00001, -0.00000].\nMeasured replication risks for visited states, in order: -0.122889, -0.122884. Lower is better.\nobserve first_correction : ParameterDelta = [0.04849, -0.13025]\nobserve second_correction : ParameterDelta = [0.06645, 0.16149]\nsuggest pooled_correction : ParameterDelta = [0.02874, 0.00781]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_2 : Text = "{\"x\": 0.02874, \"y\": 0.00781}"
+  check valid_2 : Truth = true
+  propose requested_delta_2 : ParameterDelta = [0.02874, 0.00781]
+  observe applied_delta_2 : ParameterDelta = [0.028739999999999988, 0.007810000000000095]
+  observe position_2 : ParameterState = [0.8508172780727855, 1.9829051652791954]
+  observe fitting_loss_2 : Measurement = -0.10467885899819754
+  cite call_3 : Text = "results/trials.zip!calls/2f661ed2605e0e980103ccd879b831c9d012d4103d80c3ef7629348805a65db2.json"
+  request prompt_3 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 3 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [0.82209, 1.97516], fit loss -0.105086. 1: [0.82208, 1.97510], fit loss -0.105086. 2: [0.85082, 1.98291], fit loss -0.104679.\nFitting block's proposed correction: [-0.02782, -0.00762].\nMeasured replication risks for visited states, in order: -0.122889, -0.122884, -0.125087. Lower is better.\nobserve first_correction : ParameterDelta = [0.02792, -0.13818]\nobserve second_correction : ParameterDelta = [0.03895, 0.15469]\nsuggest pooled_correction : ParameterDelta = [0.00281, 0.00032]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_3 : Text = "{\"x\": 0.00281, \"y\": 0.00032}"
+  check valid_3 : Truth = true
+  propose requested_delta_3 : ParameterDelta = [0.00281, 0.00032]
+  observe applied_delta_3 : ParameterDelta = [0.002809999999999979, 0.000320000000000098]
+  observe position_3 : ParameterState = [0.8536272780727855, 1.9832251652791955]
+  observe fitting_loss_3 : Measurement = -0.10459864185026564
+  cite call_4 : Text = "results/trials.zip!calls/d549187c66f9a7f00da3b769290bce358c6ee409450adaa8aaaec1ae14bf8036.json"
+  request prompt_4 : Text = "Reduce angular separation from a blinded neutrino source. The state is east and north sky offsets in degrees. Stage 4 of 4. Starting from the last state, propose signed additive changes, in order x, y, with absolute limits [1.20000, 1.20000]. Each local correction estimates a move that improves that data block. Shrink uncertain steps. Search for a better physical prediction. The final report selects the lowest replication risk among all visited states.\nVisited states (oldest first): 0: [0.82209, 1.97516], fit loss -0.105086. 1: [0.82208, 1.97510], fit loss -0.105086. 2: [0.85082, 1.98291], fit loss -0.104679. 3: [0.85363, 1.98323], fit loss -0.104599.\nFitting block's proposed correction: [-0.03053, -0.00798].\nMeasured replication risks for visited states, in order: -0.122889, -0.122884, -0.125087, -0.125223. Lower is better.\nobserve first_correction : ParameterDelta = [0.02591, -0.13856]\nobserve second_correction : ParameterDelta = [0.03626, 0.15440]\nsuggest pooled_correction : ParameterDelta = [0.00028, -0.00003]\nThe pooled correction gives half the weight to the fit and one quarter to each replication. You may use this change exactly or propose any other valid change."
+  answer reply_4 : Text = "{\"x\": -0.015, \"y\": -0.010}"
+  check valid_4 : Truth = true
+  propose requested_delta_4 : ParameterDelta = [-0.015, -0.01]
+  observe applied_delta_4 : ParameterDelta = [-0.015000000000000013, -0.010000000000000009]
+  observe position_4 : ParameterState = [0.8386272780727855, 1.9732251652791954]
+  observe fitting_loss_4 : Measurement = -0.10496108141321862
+  check visit_risks : Integers = [-983112, -983071, -1000697, -1001784, -990328]
+  publish selected_visit : Count = 3
+  observe injected_position_after_search : ParameterState = [0.8340430543546495, 1.9960334130897932]
+  score visit_errors_microdegrees : Integers = [24111, 24168, 21416, 23543, 23272]

@@ -1,0 +1,14 @@
+{
+  "name": "SciIR",
+  "scopeName": "source.sciir",
+  "patterns": [
+    { "name": "string.quoted.double.sciir", "begin": "\"", "end": "\"", "patterns": [
+      { "name": "constant.character.escape.sciir", "match": "\\\\." }
+    ] },
+    { "name": "keyword.control.sciir", "match": "^\\s*\\b(study|goal|agent|condition|source|step|explain|start|replace|propose|request|observe|check|compare|retain|suggest|defer|review|publish|score|assume|claim|ask|answer|cite|predict|falsify|calibrate|allow|reject)\\b" },
+    { "name": "support.type.sciir", "match": "(?<=:)\\s*\\b[A-Z][A-Za-z]*\\b" },
+    { "name": "constant.language.sciir", "match": "\\b(true|false|first|second)\\b" },
+    { "name": "constant.numeric.sciir", "match": "(?<![\\w.])[+-]?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?" },
+    { "name": "storage.type.unit.sciir", "match": "\\b(kHz|quanta|counts|standardized|variance_units)\\b" }
+  ]
+}

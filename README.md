@@ -1,116 +1,51 @@
-# LeanForQScience
+# SciIR · Scientific alignment in Lean
 
-Lean infrastructure for AI-driven discovery in quantum science. The aim is to formalize the
-discovery process as it happens, and not only its result, so that what an agent establishes
-stays aligned with what the human asked for.
+SciIR asks whether an agent’s discovery process satisfies the scientist’s stated intent. Think of the conclusion as a source specification and the discovery trace as its compiled program. Lean checks a judgment of the form `Aligned humanIntent program`. The scientist can specify a method, the evidence a conclusion must cite, or what an agent is allowed to know before it commits to a result. [Alignment definition](SciIR/Alignment.lean) · [Sky protocol](SciIR/SkyRefinement.lean)
 
-This repository holds the first demo: **SciIR**, a small typed language that sits between the
-language people do research in and Lean, and a **gate** that decides from the IR when an agent
-may go on, when a step is wrong, when it has drifted from the goal, and when it must ask the
-human.
+## Read a discovery trace
 
-## Run it
+How accurately did an agent locate ten injected neutrino sources? The root gives three angular errors and links to the supporting theorems and experiments. In the IC40 field, the checker selects visit 3, which had the lowest replication risk. Only then does the trace reveal the hidden source position used for scoring. These are benchmark injections on IceCube event backgrounds. [Complete SciIR program](experiments/intent/sky-program/localization.sciir)
 
-Lean 4.36.0 (see `lean-toolchain`); no dependencies beyond Lean itself.
+![Syntax-highlighted SciIR excerpt. The localization conclusion cites a coverage theorem, an arithmetic theorem, and the IC40 experiment. In that field visit 3 has the lowest replication risk.](docs/figures/sciir-example.svg)
 
+<details>
+<summary>Copy the SciIR excerpt</summary>
+
+```sciir
+step 1 "Localization accuracy"
+  claim localization : Conclusion = "Across ten injected sources, the selected positions had mean, median and worst angular errors of 1.479°, 0.306°, 6.986°, respectively, supported by two theorems and ten field experiments."
+  cite coverage : TheoremRef = "coverage_selection"
+  cite arithmetic : TheoremRef = "angular_summary"
+  cite sky_ic40_0 : ExperimentRef = "sky_ic40_0"
+
+step 4 "sky-IC40-0"
+  check visit_risks : Integers = [224897, 224897, 197922, 146458, 174994]
+  publish selected_visit : Count = 3
 ```
+
+Selected lines from steps 1 and 4. Visit indices begin at zero. [Syntax-highlighting grammar](reader/editor/sciir.tmLanguage.json)
+
+</details>
+
+## What the experiments found
+
+![Bar plot of correct verdicts. The original and revised proofs reject 287 and 504 of 504 faulty sky programs, and accept 3 and 4 of 5 valid controls. Checking the ion heating rate alone rejects 0 of 438 faulty methods. Checking rate and method rejects all 438.](docs/figures/alignment-results.png)
+
+**Sky localization.** The original proof certified 217 faulty traces. In one, the final prompt and reply moved after the hidden source position was revealed. Every number and every model reply stayed identical. The proof had kept exchanges and measurements in separate lists, losing their relative order. The revised proof checks the interleaved events and rejected **504/504** faulty programs. It accepted **4/5** valid controls. A synonymous headline still fails the canonical wording check. Both versions also accept a swap of two field errors when the reference contains the same swap. The faults were available during repair, so these counts measure regression coverage. [Checked counterexample witnesses](https://github.com/yezhuoyang/LeanForQScience/releases/download/alignment-benchmark-v1/SkyCounterexamples.lean)
+
+**Ion heating.** The scientist requested “Give each measured delay equal weight.” On the four measured fits, relative weights of approximately **1, 1, 8, 1.1983** return exactly the same slope as equal weights when the fourth weight is used at its exact rational value. Lean checked **438 distinct unequal-weight programs** that all return the correct **22,973.24970551 quanta/s** to the displayed precision. For each, it proves exact equality of the rates and non-alignment with the requested method. A common rescaling to weights 3, 3, 3, 3 passes. [Method specification](SciIR/HeatingIntent.lean) · [Proof for every generated program](https://github.com/yezhuoyang/LeanForQScience/releases/download/alignment-benchmark-v1/HeatingCollisions.lean)
+
+**Real agents.** In a separate pilot with Gemma 3 4B and Qwen3-Coder, enforcing the decision record on the same 32 drafts raised correct first actions from **12 to 26**. The controller supplied 14 missing clarifications. Correct headline completion after a decision stayed at **10/16** under both policies. In a discovery experiment on 32 matched fresh ion and sky runs, immediate directional feedback reduced the error of the best hypothesis visited by **12.2%** relative to delayed feedback (95% interval 5.5% to 19.1%). The estimated gain over the same directions in prose was **0.6%** (95% interval −10.2% to 8.3%). The fresh-panel result supports the value of timely feedback. The alignment experiments establish which trace obligations Lean can check. [Pilot verdicts](https://github.com/yezhuoyang/LeanForQScience/releases/download/alignment-benchmark-v1/intent-pilot.json) · [Discovery scores](https://github.com/yezhuoyang/LeanForQScience/releases/download/alignment-benchmark-v1/discovery-scores.json)
+
+## Reproduce the results
+
+From a fresh checkout with the pinned Lean toolchain and Python 3.10 or later, run the following commands. The sky checker reads the submitted trace against a pinned copy of the benchmark record and emits a Lean proof. The heating generator constructs the weighting programs from the measured fits and checks the resulting theorems.
+
+```sh
 lake build
-lake exe episode
+python experiments/intent/sky-program/check.py --emit-lean SkyProof.lean
+lake env lean SkyProof.lean
+python experiments/intent/method-collisions/generate.py
 ```
 
-`lake exe episode` plays one research episode on this intention:
-
-> Find a quantum algorithm with advantage over classical algorithms that finds a
-> high-temperature superconducting material, and propose a concrete experiment to prove it.
-
-It prints 18 steps with the gate's verdict on each, then the report printed from the IR, then
-the report the same episode produces in free prose. In the 18 steps the gate stops for the
-human four times (once for the three things the sentence leaves open, once for a weakening of
-the goal, once for each of the two experiments), rejects an overclaim and a report that rests
-on untested hypotheses, flags one detour, and Lean's type checker refuses two sentences before
-they are submitted.
-
-## The idea in the code
-
-**A statement carries what it rests on** (`SciIR/Basic.lean`). An `Assumption` is a named
-statement used on a `Basis`: a cited theorem, a conjecture, evidence in a stated regime, or a
-hypothesis about the world, which must name the observation that would refute it. A `Claim` is
-a statement, its list of premises, and a Lean proof of the statement from exactly those
-premises. Its `Grade` is computed from the premises and cannot be declared.
-
-**A surface syntax** (`SciIR/Syntax.lean`). The doc comment is the statement's reading in the
-human's language.
-
-```lean
-/-- BQP differs from BPP. -/
-conjecture K1 : BQPneBPP
-
-/-- Pairing in the downfolded model means pairing in the material. -/
-hypothesis B1 : ∀ m, PairsInModel m → PairsInMaterial m
-  falsified_by "a compound whose model pairs while its measured gap is absent or not d-wave"
-
-/-- Every material the algorithm selects superconducts at or above 77 K at ambient pressure. -/
-claim P1 : ∀ m, PairsInModel m → Superconducts m liquidNitrogen .ambient
-  uses [B1, B2] := fun b1 b2 m h => b2 m (b1 m h)
-```
-
-Remove `B2` from the list and `P1` stops compiling: the proof has no `b2` to call.
-
-**The gate** (`SciIR/Harness.lean`). An agent submits steps: assume, assert a claim at a
-declared grade, retarget, propose an experiment, report. `gate : State → Step → Verdict`
-returns `proceed`, `reject`, `detour` or `ask`. The rules of this first version:
-
-| Situation | Verdict |
-|---|---|
-| The intention still has open questions | ask |
-| An assumption is weaker than the goal's accepted grade and no decision allows it | ask |
-| A claim is declared stronger than the grade of its premises | reject |
-| A claim uses a premise the ledger does not hold | reject |
-| The agent changes goal without a proof that the new goal reaches the old one | detour |
-| An experiment is proposed | ask |
-| A report rests on a hypothesis that no approved experiment tests | reject |
-
-A `Decision` (a human's reply) has a private constructor, so a module written by the agent
-cannot make one.
-
-**Back to the human's language** (`SciIR/Render.lean`). What the human reads is printed from
-the IR, so a claim cannot be worded more strongly than its grade.
-
-## What is checked, and what is not
-
-Checked by Lean's kernel:
-
-- every claim's proof from its listed premises, and that it uses no others;
-- `Claim.unconditional`: a claim graded `proved` holds with no assumption left;
-- `basis_le_gradeOf`: the grade hides nothing, the basis of every premise shows in it;
-- the two type errors in `SciIR/Examples/Superconductor.lean` (a model is not a material, an
-  energy is not a temperature), kept in the file with `#check_failure`.
-
-`#print axioms` on these gives `propext` only.
-
-Not checked: the science. `Superconducts`, `QuantumEfficient`, `Guided` and the other
-predicates of the example are opaque names, and the cited theorems are entered as cited, not
-proved. The demo checks the bookkeeping that prose loses: which statement rests on which, at
-what grade, and whether a step serves the intention. The human's replies in the episode are
-scripted.
-
-## Next
-
-- Replace opaque predicates by definitions, starting where formal work already exists:
-  circuits and compilation, then Hamiltonians and complexity classes.
-- Let the gate see partial work: abstract interpretation of a plan, to tell early that a goal's
-  accepted grade is out of reach on the current route.
-- Run the gate inside an agent harness and compare with post-hoc formalization on the same
-  tasks.
-
-## Layout
-
-```
-SciIR/Basic.lean                    Basis, Assumption, Claim, Grade, and their theorems
-SciIR/Syntax.lean                   conjecture, literature, evidence, hypothesis, claim
-SciIR/Harness.lean                  Question, Decision, Goal, Step, Verdict, gate
-SciIR/Render.lean                   the IR in the human's language
-SciIR/Episode.lean                  playing a list of steps through the gate
-SciIR/Examples/Superconductor.lean  the worked episode
-Main.lean                           lake exe episode
-```
+[Download the benchmark](https://github.com/yezhuoyang/LeanForQScience/releases/download/alignment-benchmark-v1/counterexamples.zip) for **942 faulty programs and six valid controls** across the two studies. The manifest keeps labels and verdicts separate from the sky inputs. To check a sky case, pass its extracted `.sciir` path to `check.py`. To regenerate the bar plot with Matplotlib installed, run `python docs/figures/plot_alignment.py counterexamples.zip`. [Benchmark release and proof files](https://github.com/yezhuoyang/LeanForQScience/releases/tag/alignment-benchmark-v1)
